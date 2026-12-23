@@ -53,6 +53,8 @@ a.tile:focus-visible,button.copy:focus-visible{outline:2px solid var(--blue-d);o
 .copy .val{display:block;font-size:15px;font-weight:700;word-break:break-word}
 .copy .lbl{display:block;color:var(--mute);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
 .copy .act{flex:none;font-size:12px;font-weight:700;color:#fff;background:var(--blue);padding:6px 12px;border-radius:99px}
+.link-actions{flex:none;display:flex;gap:8px}
+.copy .link-actions a.act{text-decoration:none;white-space:nowrap;cursor:pointer}
 .copy.ok{border-color:#2E9E5B;background:#EAF7EF}
 .copy.ok .act{background:#2E9E5B}
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:#243746;color:#fff;padding:10px 18px;border-radius:99px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:10}
@@ -134,12 +136,12 @@ const AREAS=[
    {l:"Email BD",v:"contato@bluedoorimoveis.com"},
    {l:"CEP BD",v:"21211-800"},
    {l:"Endereço",v:"Travessa da Brandura, nº 306, apartamento 303, Penha"}
-  ]}
- ]},
- {id:"docs",nome:"Gestão de documentos",cls:"",secoes:[
-  {id:"matricula",nome:"Matricula/Ônus Reais/RGI",itens:[
-   {tipo:"link",i:"📄",t:"Certidão Digital",d:"Solicitar certidão digital",url:"https://ridigital.org.br/CertidaoDigital/frmPedidosCertidao.aspx?from=menu&digital=1"},
-   {tipo:"link",i:"🏢",t:"Registro de Imóveis RJ",d:"Portal do Registro de Imóveis do RJ",url:"https://www.registrodeimoveis.org.br/rj"}
+  ]},
+  {id:"docs",nome:"Gestão de documentos",linkCards:[
+   {l:"Matricula/Ônus Reais/RGI",links:[
+    {t:"Link 1",url:"https://ridigital.org.br/CertidaoDigital/frmPedidosCertidao.aspx?from=menu&digital=1"},
+    {t:"Link 2",url:"https://www.registrodeimoveis.org.br/rj"}
+   ]}
   ]}
  ]},
  {id:"les",nome:"L\u2019Essence · Loteamento",cls:"les",secoes:[
@@ -172,6 +174,17 @@ function tile(x){
   e.querySelector('.go').textContent=soon?'':'↗';
   return e;
 }
+function linkCard(c){
+  const card=el('div','copy link-card');
+  const text=el('span','txt');
+  const label=el('span','lbl');label.textContent=c.l;text.appendChild(label);card.appendChild(text);
+  const actions=el('span','link-actions');
+  c.links.forEach(link=>{
+    const a=el('a','act');a.textContent=link.t;a.href=link.url;a.target='_blank';a.rel='noopener';actions.appendChild(a);
+  });
+  card.appendChild(actions);
+  return card;
+}
 function copyBtn(c){
   const b=el('button','copy','<span class="txt"><span class="lbl"></span><span class="val"></span></span><span class="act">Copiar</span>');
   b.type='button';
@@ -191,6 +204,7 @@ AREAS.forEach(a=>{
     const g=el('div','grid');
     (sec.itens||[]).forEach(x=>g.appendChild(tile(x)));
     (sec.copias||[]).forEach(c=>g.appendChild(copyBtn(c)));
+    (sec.linkCards||[]).forEach(c=>g.appendChild(linkCard(c)));
     w.appendChild(g);s.appendChild(w);
   });
   m.appendChild(s);
